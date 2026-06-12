@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>ぷにぷにルーム＋ 🏠 おへやづくりエディタ / ベランダ版</title>
+<title>ぷにぷにルーム＋ 🏠 おへやづくりエディタ / ベランダ版 / 丸飾り整理</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <style>
   :root{
@@ -210,7 +210,7 @@
       <b>そと：</b>🏡タブで部屋の外側にベランダ床・芝生・石だたみを追加できるよ。置いた外床の上には家具も置けるよ<br>
       <b>けす：</b>🧹タブか<span class="key">右クリック</span><br>
       <b>一から作る：</b>⚙️メニューの「家具をすべて削除」で、床・壁・窓を残したまま家具だけ消せるよ<br>
-      <b>カメラ：</b>ドラッグで回転（手前の壁は自動で透ける）、<b>中ボタン</b>ドラッグ・<b>2本指</b>で移動、ピンチ／ホイールでズーム、<span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span>でも移動<br>
+      <b>カメラ：</b>ドラッグで回転（手前の壁は自動で透ける）、<b>中ボタン</b>ドラッグ・<b>2本指</b>で少しだけ左右＋上下移動、ピンチ／ホイールでズーム、<span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span>でも左右＋上下移動<br>
       <b>💾：</b>保存される room.json はそのまま Unity インポート用だよ
     </div>
     <button class="ok-btn" id="btn-help-close">つくる！</button>
@@ -379,7 +379,7 @@ const WALL_ITEMS = [
   { id:"wallshelf",name:"かべだな",   ico:"🪵", h:1.45, colors:["woodL","woodD"] },
   { id:"walllamp", name:"かべランプ", ico:"🏮", h:1.9,  colors:["yellow","pink"] },
 ];
-const CATALOG_VERSION = 10;
+const CATALOG_VERSION = 16;
 
 function defSizes(def){ return def.sizes || [{sid:"std", name:"", w:def.w||1, d:def.d||1}]; }
 function defColors(def){ return def.colors || []; }
@@ -715,13 +715,11 @@ function buildSlotWall(wp, slot){
       g.add(box(0.06, dh, TH+0.04, 0xffffff, 0, dh/2, 0));
       for(const sx of [-1,1]){
         g.add(box(dw/2-0.1, dh-0.12, 0.08, slot.accent, sx*dw/4, (dh-0.12)/2+0.03, 0));
-        g.add(sph(0.09, 0xfff3e0, sx*dw/4, dh-0.5, 0.06));
-        g.add(sph(0.04, 0xffd66e, sx*0.12, dh/2-0.05, 0.07));
+        g.add(box(0.05, 0.22, 0.035, 0xffd66e, sx*0.12, dh/2-0.05, 0.075));
       }
     }else{
       g.add(box(dw-0.1, dh-0.12, 0.08, slot.accent, 0, (dh-0.12)/2+0.03, 0));
-      g.add(sph(0.1, 0xfff3e0, 0, dh-0.5, 0.06));
-      g.add(sph(0.045, 0xffd66e, dw/2-0.18, dh/2-0.05, 0.07));
+      g.add(box(0.05, 0.22, 0.035, 0xffd66e, dw/2-0.18, dh/2-0.05, 0.075));
     }
   }else{
     g.add(buildPlainWall(wp, SP));
@@ -865,7 +863,6 @@ const itemBuilders = {
       g.add(box(0.34,0.13,0.5,0xffffff,-0.62,0.55,0));
     }
     g.add(box(0.12,0.7,dd, CSET.woodD.main,-0.89,0.35,0));
-    g.add(sph(0.06, cs.deep, 0.32, 0.64, 0));
     return g;
   },
   rug(cs, sid){
@@ -930,8 +927,6 @@ const itemBuilders = {
       g.add(box(cushionW-0.04, 0.08, D-0.24, 0xfff8fb, x, 0.57, 0.06));
       g.add(box(cushionW-0.05, 0.28, 0.12, cs.lite, x, 0.75, -0.2));
     }
-    const pillowA = sph(0.12, 0xffffff, -W*0.2, 0.68, 0.16); pillowA.scale.y = 0.85; g.add(pillowA);
-    const pillowB = sph(0.11, CSET.yellow.main, W*0.2, 0.66, 0.12); pillowB.scale.y = 0.82; g.add(pillowB);
     for(const [dx,dz] of [[-W/2+0.14,-0.26],[W/2-0.14,-0.26],[-W/2+0.14,0.26],[W/2-0.14,0.26]]){
       g.add(cyl(0.04, 0.05, 0.16, CSET.woodD.main, dx, 0.08, dz, 8));
     }
@@ -1041,7 +1036,6 @@ const itemBuilders = {
   cushion(cs){
     const g = new THREE.Group();
     const c = sph(0.34, cs.main, 0,0.22,0); c.scale.y=0.55; g.add(c);
-    g.add(sph(0.07, cs.lite, 0,0.4,0));
     const e1=sph(0.1, cs.main,-0.2,0.42,0), e2=sph(0.1, cs.main,0.2,0.42,0);
     e1.scale.set(1,1.3,0.6); e2.scale.set(1,1.3,0.6); g.add(e1,e2);
     return g;
@@ -1058,7 +1052,6 @@ const itemBuilders = {
     g.add(box(W-0.02, 0.09, 0.23, 0xffffff, 0, H-0.05, 0));         // 天端
     for(const sx of [-W/2+0.07, W/2-0.07]){
       g.add(box(0.14, H+0.06, 0.23, 0xffffff, sx, (H+0.06)/2, 0));  // はしらの飾り
-      g.add(sph(0.085, cs.deep, sx, H+0.13, 0));
     }
     return g;
   },
@@ -1072,7 +1065,6 @@ const itemBuilders = {
     for(let i=0;i<=W;i++){
       const x = -W/2 + i;
       g.add(box(0.12, 1.18, 0.18, postColor, x, 0.59, 0));
-      g.add(sph(0.075, cs.lite ?? 0xffffff, x, 1.24, 0));
     }
     // 上下レール
     g.add(box(W, 0.12, 0.16, railColor, 0, 0.95, 0));
@@ -1101,12 +1093,12 @@ const itemBuilders = {
       for(const sx of [-1,1]){
         g.add(box(doorW/2-0.06, 1.88, 0.09, cs.main, sx*W/4, 0.94, 0));
         g.add(box(doorW/2-0.22, 0.48, 0.1, cs.lite, sx*W/4, 1.36, 0.01));
-        g.add(sph(0.04, 0xffd66e, sx*0.12, 0.95, 0.08));
+        g.add(box(0.045, 0.2, 0.035, 0xffd66e, sx*0.12, 0.95, 0.085));
       }
     }else{
       g.add(box(doorW, 1.88, 0.09, cs.main, 0, 0.94, 0));
       g.add(box(doorW-0.18, 0.48, 0.1, cs.lite, 0, 1.36, 0.01));
-      g.add(sph(0.045, 0xffd66e, doorW/2-0.18, 0.95, 0.08));
+      g.add(box(0.045, 0.2, 0.035, 0xffd66e, doorW/2-0.18, 0.95, 0.085));
     }
     g.add(box(W, 0.1, 0.24, frame, 0, 0.05, 0));
     return g;
@@ -1140,7 +1132,6 @@ const itemBuilders = {
     }
     for(const sx of [-W/2+0.07, W/2-0.07]){
       g.add(box(0.14, H+0.06, 0.23, 0xffffff, sx, (H+0.06)/2, 0));
-      g.add(sph(0.075, cs.deep ?? cs.main, sx, H+0.13, 0));
     }
     return g;
   },
@@ -1173,7 +1164,6 @@ const itemBuilders = {
         const y = ((z + depth/2) / depth) * H;
         g.add(cyl(0.03,0.03,0.46, 0xffffff, sx*railX, y+0.24, z, 8));
       }
-      g.add(sph(0.09, CSET.pink.main, sx*railX, H+0.12, depth/2-0.08));
     }
     return g;
   },
@@ -1243,7 +1233,6 @@ const itemBuilders = {
     g.add(sph(0.24,0x8fdf8a, 0,0.72,0));
     g.add(sph(0.16,0xa5e8a0, 0.16,0.6,0.05));
     g.add(sph(0.16,0xa5e8a0, -0.15,0.62,-0.05));
-    g.add(sph(0.05,0xffb6d9, 0,0.92,0));
     return g;
   },
   flower(cs){
@@ -2031,8 +2020,9 @@ document.getElementById("file-in").onchange = function(){
 /* ---------- カメラ ---------- */
 const camCtl = { target:new THREE.Vector3(4,1.0,3), theta:Math.PI*0.25, phi:Math.PI*0.34, dist:13 };
 function updateCamera(){
+  if(typeof clampCameraTarget === "function") clampCameraTarget();
   camCtl.phi  = Math.max(0.1, Math.min(Math.PI*0.47, camCtl.phi));
-  camCtl.dist = Math.max(5, Math.min(36, camCtl.dist));
+  camCtl.dist = Math.max(6.5, Math.min(26, camCtl.dist));
   const sp = Math.sin(camCtl.phi), cp = Math.cos(camCtl.phi);
   camera.position.set(
     camCtl.target.x + camCtl.dist*sp*Math.sin(camCtl.theta),
@@ -2328,8 +2318,8 @@ canvas.addEventListener("pointermove", e=>{
     const dx=e.clientX-lastX, dy=e.clientY-lastY;
     if(Math.abs(e.clientX-downX)+Math.abs(e.clientY-downY)>6) moved=true;
     if(moved){
-      if(dragBtn===1){                          // 中ボタン: 平行移動
-        panCamera(-dx*0.02, -dy*0.02);
+      if(dragBtn===1){                          // 中ボタン: 画面の左右＋上下へスライド
+        panCamera(dx*0.006, dy*0.006);
       }else{                                    // 左/右: 回転
         camCtl.theta -= dx*0.006;
         camCtl.phi   -= dy*0.005;
@@ -2358,7 +2348,10 @@ canvas.addEventListener("pointerup", e=>{
 });
 canvas.addEventListener("wheel", e=>{
   e.preventDefault();
-  camCtl.dist *= (1 + Math.sign(e.deltaY)*0.08);
+  // ホイール/トラックパッドは細かいイベントが連続するので、
+  // delta量ベースのなめらかなズームにして急に飛ばないようにする。
+  const delta = Math.max(-120, Math.min(120, e.deltaY));
+  camCtl.dist *= Math.exp(delta * 0.0009);
   updateCamera();
 },{passive:false});
 
@@ -2394,9 +2387,9 @@ canvas.addEventListener("touchmove", e=>{
       if(Math.abs(ratio-1) > 0.005) camCtl.dist *= ratio;   // ピンチ＝ズーム
     }
     pinchDist=d;
-    // 2本指ドラッグ＝カメラの平行移動
+    // 2本指ドラッグ＝画面の左右＋上下へスライド
     const mx=((a.dx||0)+(b.dx||0))/2, my=((a.dy||0)+(b.dy||0))/2;
-    panCamera(-mx*0.028, -my*0.028);
+    panCamera(mx*0.008, my*0.008);
     updateCamera();
   }
 },{passive:false});
@@ -2418,22 +2411,36 @@ canvas.addEventListener("touchend", e=>{
   if(touches.size===0) twoFinger=false;
 },{passive:false});
 
-function panCamera(dx, dz){
+function cameraHomeTarget(l=activeLevel){
+  return new THREE.Vector3(ROOM.w/2, lvlY(l)+1.0, ROOM.d/2);
+}
+function clampCameraTarget(){
+  // 家そのものは常に画面の主役にしたいので、平行移動は「ちょっと覗き込む」範囲に制限する。
+  const home = cameraHomeTarget(activeLevel);
+  const xzLimit = 2.30;
+  const yLimit = 2.10;
+  camCtl.target.x = Math.max(home.x - xzLimit, Math.min(home.x + xzLimit, camCtl.target.x));
+  camCtl.target.z = Math.max(home.z - xzLimit, Math.min(home.z + xzLimit, camCtl.target.z));
+  camCtl.target.y = Math.max(home.y - yLimit, Math.min(home.y + yLimit, camCtl.target.y));
+}
+function panCamera(dx, dy){
+  // 画面上の左右ドラッグはカメラから見た左右へ、上下ドラッグはワールドY方向へ。
+  // ただし中心から大きく外れないように clampCameraTarget() で丸める。
   const fwd = new THREE.Vector3().subVectors(camCtl.target, camera.position); fwd.y=0; fwd.normalize();
   const right = new THREE.Vector3(fwd.z, 0, -fwd.x);
-  camCtl.target.addScaledVector(right, dx).addScaledVector(fwd, dz);
-  camCtl.target.x = Math.max(0, Math.min(ROOM.w, camCtl.target.x));
-  camCtl.target.z = Math.max(0, Math.min(ROOM.d, camCtl.target.z));
+  camCtl.target.addScaledVector(right, dx);
+  camCtl.target.y += dy;
+  clampCameraTarget();
 }
 
 addEventListener("keydown", e=>{
   const k=e.key.toLowerCase();
   if(k==="r"){ document.getElementById("btn-rot").click(); }
   else if(k==="z"){ doUndo(); }
-  else if(k==="w"||k==="arrowup")    { panCamera(0, 0.8); updateCamera(); }
-  else if(k==="s"||k==="arrowdown")  { panCamera(0,-0.8); updateCamera(); }
-  else if(k==="a"||k==="arrowleft")  { panCamera(-0.8,0); updateCamera(); }
-  else if(k==="d"||k==="arrowright") { panCamera( 0.8,0); updateCamera(); }
+  else if(k==="w"||k==="arrowup")    { panCamera(0,-0.22); updateCamera(); }
+  else if(k==="s"||k==="arrowdown")  { panCamera(0, 0.22); updateCamera(); }
+  else if(k==="a"||k==="arrowleft")  { panCamera(-0.22,0); updateCamera(); }
+  else if(k==="d"||k==="arrowright") { panCamera( 0.22,0); updateCamera(); }
   else if(k==="f"){ setActiveLevel(activeLevel===0?1:0); }
   else if(k>="1" && k<="6"){
     const tabs = document.querySelectorAll(".tab-btn");
