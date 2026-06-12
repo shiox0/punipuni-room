@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>ぷにぷにルーム＋ 🏠 おへやづくりエディタ / ベランダ版 / 丸飾り整理</title>
+<title>ぷにぷにルーム＋ 🏠 おへやづくりエディタ / プリセット部屋入り</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <style>
   :root{
@@ -133,6 +133,18 @@
     box-shadow:inset 0 0 0 2px #f1e4d4,0 3px 0 #f1e4d4}
   .step-btn:active{transform:translateY(2px);box-shadow:inset 0 0 0 2px #f1e4d4}
 
+  /* ---------- スマホ仮置きの確認バー ---------- */
+  #confirm-bar{position:fixed;left:50%;transform:translateX(-50%) translateY(12px);z-index:25;
+    display:flex;gap:14px;align-items:center;opacity:0;pointer-events:none;
+    transition:all .22s var(--bounce)}
+  #confirm-bar.show{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(0)}
+  .cf-btn{width:56px;height:56px;border-radius:50%;background:var(--cream);border:3px solid #fff;
+    box-shadow:0 5px 0 var(--shadow);font-size:23px;display:grid;place-items:center;
+    transition:transform .15s var(--bounce)}
+  .cf-btn:active{transform:translateY(3px) scale(.92);box-shadow:0 1px 0 var(--shadow)}
+  .cf-btn.ok{width:68px;height:68px;background:var(--mint);font-size:30px;box-shadow:0 6px 0 #5cc4a4}
+  .cf-btn.no{background:#f6ece2}
+
   #toast{position:fixed;top:60px;left:50%;transform:translateX(-50%) translateY(-8px);z-index:40;
     background:var(--cream);border:3px solid #fff;border-radius:999px;padding:7px 20px;
     color:var(--brown);font-weight:800;font-size:13px;box-shadow:0 4px 0 var(--shadow);
@@ -168,6 +180,12 @@
   <button class="fab-btn" id="btn-undo" title="もどす (Z)">↩️</button>
 </div>
 
+<div id="confirm-bar">
+  <button class="cf-btn no" id="btn-confirm-no" title="やめる">✖️</button>
+  <button class="cf-btn" id="btn-confirm-rot" title="かいてん">🔄</button>
+  <button class="cf-btn ok" id="btn-confirm-ok" title="ここに置く！">✅</button>
+</div>
+
 <div id="sheet">
   <div id="sheet-grip" title="とじる / ひらく"><i></i></div>
   <div id="body-collapsible">
@@ -190,6 +208,8 @@
   <div class="panel">
     <h2>⚙️ メニュー</h2>
     <button class="menu-btn" id="btn-size"><span class="m-ico">📐</span>へやのサイズ</button>
+    <button class="menu-btn" id="btn-nature-cycle"><span class="m-ico">🌿</span><span id="nature-label">外景：やわらか森</span></button>
+    <button class="menu-btn" id="btn-nature-reroll"><span class="m-ico">🎲</span>外景を再生成</button>
     <button class="menu-btn" id="btn-save"><span class="m-ico">💾</span>セーブ（room.json）</button>
     <button class="menu-btn" id="btn-load"><span class="m-ico">📂</span>ロード</button>
     <button class="menu-btn" id="btn-clear-furniture"><span class="m-ico">🧹</span>家具をすべて削除</button>
@@ -207,10 +227,11 @@
       <b>おく：</b>床や壁をタップ。<span class="key">R</span>か🔄で回転<br>
       <b>2F：</b>右の「2F」へ切替。<b>かいだん</b>を1Fに置くと2Fに吹き抜けができるよ（ワイド階段は横2マス！）<br>
       <b>しきり：</b>しきりタブにあるよ。壁・柵・ドア・窓で広いお部屋を区切れるよ<br>
-      <b>そと：</b>🏡タブで部屋の外側にベランダ床・芝生・石だたみを追加できるよ。置いた外床の上には家具も置けるよ<br>
+      <b>そと：</b>🏡タブで部屋の外側にベランダ床・芝生・石だたみを追加できるよ。花壇・木・雑草は、置いた外床の上に配置できるよ<br>
+      <b>外景：</b>⚙️メニューの「外景」で、家の外側に自然な坂・木・岩・草を自動生成できるよ。マス目編集の邪魔はしない舞台装置だよ<br>
       <b>けす：</b>🧹タブか<span class="key">右クリック</span><br>
       <b>一から作る：</b>⚙️メニューの「家具をすべて削除」で、床・壁・窓を残したまま家具だけ消せるよ<br>
-      <b>カメラ：</b>ドラッグで回転（手前の壁は自動で透ける）、<b>中ボタン</b>ドラッグ・<b>2本指</b>で少しだけ左右＋上下移動、ピンチ／ホイールでズーム、<span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span>でも左右＋上下移動<br>
+      <b>カメラ：</b>ドラッグで回転（手前の壁は自動で透ける）、<b>中ボタン</b>ドラッグ・<b>2本指</b>で上下左右に移動、回転は<b>さわった場所を中心</b>にくるっと回るよ<span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span>でも左右＋上下移動<br>
       <b>💾：</b>保存される room.json はそのまま Unity インポート用だよ
     </div>
     <button class="ok-btn" id="btn-help-close">つくる！</button>
@@ -364,22 +385,43 @@ const ITEMS = [
     sizes:[{sid:"mini",name:"ミニ",w:1,d:1},{sid:"std",name:"ふつう",w:2,d:1}] },
   { id:"kitchen", name:"キッチン", ico:"🍳", layer:"floor", w:2, d:1,
     colors:["white","pink","mint"] },
+  { id:"toilet", name:"トイレ", ico:"🚽", layer:"floor", w:1, d:1,
+    colors:["white","pink","mint"] },
+  { id:"bathtub", name:"お風呂", ico:"🛁", layer:"floor", w:2, d:1,
+    colors:["white","pink","mint","sky"] },
+  { id:"washbasin", name:"洗面台", ico:"🚰", layer:"floor", w:1, d:1,
+    colors:["white","pink","mint","sky"] },
   { id:"chest", name:"チェスト", ico:"🧰", layer:"floor",
     colors:["woodL","woodD"] },
   { id:"plant", name:"うえき", ico:"🪴", layer:"floor",
     colors:["coral","white","sky"] },
   { id:"flower", name:"おはな", ico:"🌷", layer:"floor",
     colors:["pink","yellow","lavender"] },
+  { id:"flowerbed_1", name:"花壇1マス", ico:"🌼", layer:"floor", w:1, d:1, outdoorOnly:true,
+    colors:["woodL","woodD","white"] },
+  { id:"flowerbed_2", name:"花壇2マス", ico:"🌸", layer:"floor", w:2, d:1, outdoorOnly:true,
+    colors:["woodL","woodD","white"] },
+  { id:"yard_tree", name:"木", ico:"🌳", layer:"floor", w:1, d:1, outdoorOnly:true,
+    colors:["mint","woodL","yellow"] },
+  { id:"weeds", name:"雑草", ico:"🌱", layer:"floor", w:1, d:1, outdoorOnly:true,
+    colors:["mint","yellow","woodL"] },
 ];
 const WALL_ITEMS = [
   { id:"clock",    name:"ねこどけい", ico:"🕐", h:1.85, colors:["white","pink","mint"] },
   { id:"art",      name:"がくぶち",   ico:"🖼️", h:1.55, colors:["heart","star","rainbow"] },
   { id:"painting", name:"キャンバス", ico:"🖼️", h:1.58, colors:["pink","mint","lavender","sky","yellow"] },
   { id:"poster",   name:"ポスター",   ico:"🎨", h:1.62, colors:["pink","mint","lavender","sky"] },
+  { id:"triangle_deco", name:"三角かざり", ico:"🔻", h:1.72, colors:["pink","mint","lavender","yellow"] },
+  { id:"wall_towel", name:"かべタオル", ico:"🧺", h:0.92, colors:["white","pink","mint","sky"] },
   { id:"wallshelf",name:"かべだな",   ico:"🪵", h:1.45, colors:["woodL","woodD"] },
   { id:"walllamp", name:"かべランプ", ico:"🏮", h:1.9,  colors:["yellow","pink"] },
 ];
-const CATALOG_VERSION = 16;
+const CATALOG_VERSION = 17;
+const DEFAULT_ROOM_DATA = {"version":2,"catalogVersion":17,"grid":{"cell":1,"wallHeight":2.5,"levelHeight":2.62,"levels":2},"room":{"w":8,"d":6},"rooms":[],"levels":[{"floor":[{"x":0,"z":0,"mat":"wood_light"},{"x":0,"z":1,"mat":"wood_light"},{"x":0,"z":2,"mat":"wood_light"},{"x":0,"z":3,"mat":"wood_light"},{"x":0,"z":4,"mat":"wood_light"},{"x":0,"z":5,"mat":"wood_light"},{"x":1,"z":0,"mat":"wood_light"},{"x":1,"z":1,"mat":"wood_light"},{"x":1,"z":2,"mat":"wood_light"},{"x":1,"z":3,"mat":"wood_light"},{"x":1,"z":4,"mat":"wood_light"},{"x":1,"z":5,"mat":"wood_light"},{"x":2,"z":0,"mat":"wood_light"},{"x":2,"z":1,"mat":"wood_light"},{"x":2,"z":2,"mat":"wood_light"},{"x":2,"z":3,"mat":"wood_light"},{"x":2,"z":4,"mat":"wood_light"},{"x":2,"z":5,"mat":"wood_light"},{"x":3,"z":0,"mat":"wood_light"},{"x":3,"z":1,"mat":"wood_light"},{"x":3,"z":2,"mat":"wood_light"},{"x":3,"z":3,"mat":"wood_light"},{"x":3,"z":4,"mat":"wood_light"},{"x":3,"z":5,"mat":"wood_light"},{"x":4,"z":0,"mat":"wood_light"},{"x":4,"z":1,"mat":"wood_light"},{"x":4,"z":2,"mat":"wood_light"},{"x":4,"z":3,"mat":"wood_light"},{"x":4,"z":4,"mat":"wood_light"},{"x":4,"z":5,"mat":"wood_light"},{"x":5,"z":0,"mat":"wood_light"},{"x":5,"z":1,"mat":"wood_light"},{"x":5,"z":2,"mat":"wood_light"},{"x":5,"z":3,"mat":"wood_light"},{"x":5,"z":4,"mat":"wood_light"},{"x":5,"z":5,"mat":"wood_light"},{"x":6,"z":0,"mat":"wood_light"},{"x":6,"z":1,"mat":"wood_light"},{"x":6,"z":2,"mat":"wood_light"},{"x":6,"z":3,"mat":"wood_light"},{"x":6,"z":4,"mat":"wood_light"},{"x":6,"z":5,"mat":"wood_light"},{"x":7,"z":0,"mat":"wood_light"},{"x":7,"z":1,"mat":"wood_light"},{"x":7,"z":2,"mat":"wood_light"},{"x":7,"z":3,"mat":"wood_light"},{"x":7,"z":4,"mat":"wood_light"},{"x":7,"z":5,"mat":"wood_light"}],"outdoor":[{"x":7,"z":6,"mat":"grass"},{"x":6,"z":6,"mat":"grass"},{"x":5,"z":6,"mat":"grass"},{"x":4,"z":6,"mat":"grass"},{"x":3,"z":6,"mat":"grass"},{"x":2,"z":6,"mat":"grass"},{"x":1,"z":6,"mat":"grass"},{"x":0,"z":6,"mat":"grass"},{"x":0,"z":7,"mat":"grass"},{"x":1,"z":7,"mat":"grass"},{"x":2,"z":7,"mat":"grass"},{"x":3,"z":7,"mat":"grass"},{"x":4,"z":7,"mat":"grass"},{"x":6,"z":7,"mat":"grass"},{"x":7,"z":7,"mat":"grass"},{"x":5,"z":7,"mat":"grass"},{"x":7,"z":8,"mat":"grass"},{"x":6,"z":8,"mat":"grass"},{"x":5,"z":8,"mat":"grass"},{"x":4,"z":8,"mat":"grass"},{"x":3,"z":8,"mat":"grass"},{"x":2,"z":8,"mat":"grass"},{"x":1,"z":8,"mat":"grass"},{"x":0,"z":8,"mat":"grass"}],"walls":[{"side":"N","i":0,"mat":"wp_cream"},{"side":"N","i":1,"mat":"wp_cream"},{"side":"N","i":2,"mat":"wp_cream","slot":"window_big"},{"side":"N","i":3,"mat":"wp_cream"},{"side":"N","i":4,"mat":"wp_cream"},{"side":"N","i":5,"mat":"wp_cream","slot":"window_big"},{"side":"N","i":6,"mat":"wp_cream"},{"side":"N","i":7,"mat":"wp_cream"},{"side":"S","i":0,"mat":"wp_cream"},{"side":"S","i":1,"mat":"wp_cream"},{"side":"S","i":2,"mat":"wp_cream","slot":"window_big"},{"side":"S","i":3,"mat":"wp_cream"},{"side":"S","i":4,"mat":"wp_cream"},{"side":"S","i":5,"mat":"wp_cream","slot":"window_flower"},{"side":"S","i":6,"mat":"wp_cream"},{"side":"S","i":7,"mat":"wp_cream","slot":"door_sky"},{"side":"W","i":0,"mat":"wp_cream","slot":"door_mint"},{"side":"W","i":1,"mat":"wp_cream"},{"side":"W","i":2,"mat":"wp_cream"},{"side":"W","i":3,"mat":"wp_cream","slot":"window_big"},{"side":"W","i":4,"mat":"wp_cream"},{"side":"W","i":5,"mat":"wp_cream"},{"side":"E","i":0,"mat":"wp_cream"},{"side":"E","i":1,"mat":"wp_cream"},{"side":"E","i":2,"mat":"wp_cream"},{"side":"E","i":3,"mat":"wp_cream"},{"side":"E","i":4,"mat":"wp_cream"},{"side":"E","i":5,"mat":"wp_cream"}],"items":[{"id":"partition","size":"s2","color":"woodL","x":0,"z":2,"rot":0,"layer":"wall","edgeWall":true},{"id":"stairs","size":"wide","color":"woodL","x":6,"z":1,"rot":0,"layer":"floor","edgeWall":false},{"id":"partition","size":"s2","color":"woodL","x":4,"z":2,"rot":0,"layer":"wall","edgeWall":true},{"id":"partition","size":"s2","color":"woodL","x":6,"z":2,"rot":1,"layer":"wall","edgeWall":true},{"id":"partition","size":"s2","color":"woodL","x":6,"z":4,"rot":2,"layer":"wall","edgeWall":true},{"id":"partition_door","size":"s2","color":"woodL","x":2,"z":2,"rot":2,"layer":"wall","edgeWall":true},{"id":"sofa","size":"double","color":"yellow","x":0,"z":5,"rot":2,"layer":"floor","edgeWall":false},{"id":"stool","size":"puffy","color":"pink","x":2,"z":5,"rot":2,"layer":"floor","edgeWall":false},{"id":"kitchen","size":"std","color":"mint","x":6,"z":4,"rot":0,"layer":"floor","edgeWall":false},{"id":"tv","size":"std","color":null,"x":0,"z":2,"rot":0,"layer":"floor","edgeWall":false},{"id":"shelf","size":"wide","color":"woodL","x":5,"z":2,"rot":1,"layer":"floor","edgeWall":false},{"id":"shelf","size":"mini","color":"woodD","x":5,"z":4,"rot":0,"layer":"floor","edgeWall":false},{"id":"toybox","size":"wide","color":"woodL","x":4,"z":1,"rot":2,"layer":"floor","edgeWall":false},{"id":"plant","size":"std","color":"coral","x":0,"z":1,"rot":2,"layer":"floor","edgeWall":false},{"id":"rug","size":"l","color":"yellow","x":0,"z":2,"rot":3,"layer":"rug","edgeWall":false},{"id":"flowerbed_2","size":"std","color":"woodL","x":0,"z":6,"rot":0,"layer":"floor","edgeWall":false},{"id":"flowerbed_2","size":"std","color":"woodL","x":2,"z":6,"rot":0,"layer":"floor","edgeWall":false},{"id":"yard_tree","size":"std","color":"mint","x":7,"z":8,"rot":0,"layer":"floor","edgeWall":false},{"id":"yard_tree","size":"std","color":"mint","x":0,"z":8,"rot":0,"layer":"floor","edgeWall":false},{"id":"weeds","size":"std","color":"mint","x":5,"z":8,"rot":0,"layer":"floor","edgeWall":false},{"id":"weeds","size":"std","color":"mint","x":4,"z":8,"rot":0,"layer":"floor","edgeWall":false},{"id":"weeds","size":"std","color":"mint","x":0,"z":7,"rot":0,"layer":"floor","edgeWall":false},{"id":"weeds","size":"std","color":"mint","x":4,"z":6,"rot":0,"layer":"floor","edgeWall":false}],"wallItems":[{"id":"art","color":"rainbow","l":0,"target":"edge","orient":"H","x":0,"z":2,"face":-1},{"id":"art","color":"star","l":0,"target":"edge","orient":"H","x":5,"z":2,"face":-1},{"id":"clock","color":"white","l":0,"target":"edge","orient":"H","x":1,"z":2,"face":1},{"id":"poster","color":"pink","l":0,"side":"N","i":4},{"id":"wallshelf","color":"woodL","l":0,"target":"edge","orient":"H","x":4,"z":2,"face":1},{"id":"wallshelf","color":"woodL","l":0,"target":"edge","orient":"H","x":6,"z":4,"face":1},{"id":"wallshelf","color":"woodL","l":0,"target":"edge","orient":"H","x":7,"z":4,"face":1},{"id":"walllamp","color":"yellow","l":0,"side":"S","i":1},{"id":"walllamp","color":"yellow","l":0,"side":"N","i":0},{"id":"walllamp","color":"yellow","l":0,"side":"N","i":7},{"id":"walllamp","color":"yellow","l":0,"side":"E","i":5},{"id":"triangle_deco","color":"pink","l":0,"target":"edge","orient":"H","x":4,"z":2,"face":-1},{"id":"wall_towel","color":"white","l":0,"side":"S","i":6}]},{"floor":[{"x":0,"z":0,"mat":"wood_light"},{"x":0,"z":1,"mat":"wood_light"},{"x":0,"z":2,"mat":"wood_light"},{"x":0,"z":3,"mat":"wood_light"},{"x":0,"z":4,"mat":"wood_light"},{"x":0,"z":5,"mat":"wood_light"},{"x":1,"z":0,"mat":"wood_light"},{"x":1,"z":1,"mat":"wood_light"},{"x":1,"z":2,"mat":"wood_light"},{"x":1,"z":3,"mat":"wood_light"},{"x":1,"z":4,"mat":"wood_light"},{"x":1,"z":5,"mat":"wood_light"},{"x":2,"z":0,"mat":"wood_light"},{"x":2,"z":1,"mat":"wood_light"},{"x":2,"z":2,"mat":"wood_light"},{"x":2,"z":3,"mat":"wood_light"},{"x":2,"z":4,"mat":"wood_light"},{"x":2,"z":5,"mat":"wood_light"},{"x":3,"z":0,"mat":"wood_light"},{"x":3,"z":1,"mat":"wood_light"},{"x":3,"z":2,"mat":"wood_light"},{"x":3,"z":3,"mat":"wood_light"},{"x":3,"z":4,"mat":"wood_light"},{"x":3,"z":5,"mat":"wood_light"},{"x":4,"z":0,"mat":"wood_light"},{"x":4,"z":1,"mat":"wood_light"},{"x":4,"z":2,"mat":"wood_light"},{"x":4,"z":3,"mat":"wood_light"},{"x":4,"z":4,"mat":"wood_light"},{"x":4,"z":5,"mat":"wood_light"},{"x":5,"z":0,"mat":"wood_light"},{"x":5,"z":1,"mat":"wood_light"},{"x":5,"z":2,"mat":"wood_light"},{"x":5,"z":3,"mat":"wood_light"},{"x":5,"z":4,"mat":"wood_light"},{"x":5,"z":5,"mat":"wood_light"},{"x":6,"z":0,"mat":"wood_light"},{"x":6,"z":1,"mat":"wood_light"},{"x":6,"z":2,"mat":"wood_light"},{"x":6,"z":3,"mat":"wood_light"},{"x":6,"z":4,"mat":"wood_light"},{"x":6,"z":5,"mat":"wood_light"},{"x":7,"z":0,"mat":"wood_light"},{"x":7,"z":1,"mat":"wood_light"},{"x":7,"z":2,"mat":"wood_light"},{"x":7,"z":3,"mat":"wood_light"},{"x":7,"z":4,"mat":"wood_light"},{"x":7,"z":5,"mat":"wood_light"}],"outdoor":[{"x":4,"z":6,"mat":"deck"},{"x":5,"z":6,"mat":"deck"},{"x":6,"z":6,"mat":"deck"},{"x":7,"z":6,"mat":"deck"},{"x":5,"z":7,"mat":"deck"},{"x":6,"z":7,"mat":"deck"}],"walls":[{"side":"N","i":0,"mat":"wp_cream"},{"side":"N","i":1,"mat":"wp_cream"},{"side":"N","i":2,"mat":"wp_cream"},{"side":"N","i":3,"mat":"wp_cream","slot":"window_big"},{"side":"N","i":4,"mat":"wp_cream"},{"side":"N","i":5,"mat":"wp_cream"},{"side":"N","i":6,"mat":"wp_cream"},{"side":"N","i":7,"mat":"wp_cream"},{"side":"S","i":0,"mat":"wp_cream"},{"side":"S","i":1,"mat":"wp_cream","slot":"window_big"},{"side":"S","i":2,"mat":"wp_cream"},{"side":"S","i":3,"mat":"wp_cream","slot":"window_big"},{"side":"S","i":4,"mat":"wp_cream"},{"side":"S","i":5,"mat":"wp_cream"},{"side":"S","i":6,"mat":"wp_cream","slot":"door_sky"},{"side":"S","i":7,"mat":"wp_cream"},{"side":"W","i":0,"mat":"wp_cream"},{"side":"W","i":1,"mat":"wp_cream"},{"side":"W","i":2,"mat":"wp_cream","slot":"window_big"},{"side":"W","i":3,"mat":"wp_cream"},{"side":"W","i":4,"mat":"wp_cream"},{"side":"W","i":5,"mat":"wp_cream"},{"side":"E","i":0,"mat":"wp_cream"},{"side":"E","i":1,"mat":"wp_cream"},{"side":"E","i":2,"mat":"wp_cream"},{"side":"E","i":3,"mat":"wp_cream"},{"side":"E","i":4,"mat":"wp_cream"},{"side":"E","i":5,"mat":"wp_cream"}],"items":[{"id":"partition_fence","size":"s3","color":"white","x":6,"z":1,"rot":3,"layer":"wall","edgeWall":true},{"id":"bed","size":"double","color":"mint","x":0,"z":0,"rot":0,"layer":"floor","edgeWall":false},{"id":"sofa","size":"double","color":"mint","x":0,"z":3,"rot":0,"layer":"floor","edgeWall":false},{"id":"table","size":"round","color":"woodL","x":0,"z":4,"rot":0,"layer":"floor","edgeWall":false},{"id":"tv","size":"std","color":null,"x":0,"z":5,"rot":2,"layer":"floor","edgeWall":false},{"id":"partition","size":"s3","color":"white","x":4,"z":0,"rot":3,"layer":"wall","edgeWall":true},{"id":"partition","size":"s1","color":"white","x":4,"z":3,"rot":3,"layer":"wall","edgeWall":true},{"id":"partition","size":"s1","color":"white","x":4,"z":5,"rot":3,"layer":"wall","edgeWall":true},{"id":"partition_door","size":"s1","color":"mint","x":4,"z":4,"rot":3,"layer":"wall","edgeWall":true},{"id":"partition_door","size":"s1","color":"white","x":6,"z":0,"rot":3,"layer":"wall","edgeWall":true},{"id":"partition","size":"s2","color":"white","x":6,"z":1,"rot":0,"layer":"wall","edgeWall":true},{"id":"vanity","size":"wide","color":"white","x":3,"z":0,"rot":1,"layer":"floor","edgeWall":false},{"id":"flower","size":"std","color":"pink","x":3,"z":5,"rot":1,"layer":"floor","edgeWall":false},{"id":"rug","size":"l","color":"mint","x":1,"z":0,"rot":2,"layer":"rug","edgeWall":false},{"id":"rug","size":"l","color":"yellow","x":0,"z":3,"rot":3,"layer":"rug","edgeWall":false},{"id":"side_table","size":"std","color":"white","x":3,"z":2,"rot":3,"layer":"floor","edgeWall":false},{"id":"desk","size":"study","color":"woodL","x":4,"z":5,"rot":0,"layer":"floor","edgeWall":false},{"id":"toilet","size":"std","color":"white","x":7,"z":0,"rot":1,"layer":"floor","edgeWall":false},{"id":"washbasin","size":"std","color":"white","x":4,"z":0,"rot":3,"layer":"floor","edgeWall":false}],"wallItems":[{"id":"wallshelf","color":"woodL","l":1,"side":"W","i":1},{"id":"wallshelf","color":"woodL","l":1,"target":"edge","orient":"V","x":4,"z":5,"face":-1},{"id":"wallshelf","color":"woodL","l":1,"side":"N","i":6},{"id":"poster","color":"pink","l":1,"target":"edge","orient":"V","x":4,"z":2,"face":1},{"id":"poster","color":"lavender","l":1,"target":"edge","orient":"V","x":4,"z":1,"face":1},{"id":"poster","color":"mint","l":1,"side":"W","i":0},{"id":"clock","color":"white","l":1,"target":"edge","orient":"V","x":4,"z":1,"face":-1},{"id":"wall_towel","color":"white","l":1,"target":"edge","orient":"H","x":6,"z":1,"face":-1}]}],"holes":[{"x":6,"z":1},{"x":6,"z":2},{"x":6,"z":3},{"x":7,"z":1},{"x":7,"z":2},{"x":7,"z":3}],"palette":{"pink":"#ffb6d9","mint":"#b3f0dc","lavender":"#d9b8ff","sky":"#9fd9ff","yellow":"#ffd66e","coral":"#f2a48c","woodL":"#e6c391","woodD":"#c89a6e","white":"#ffffff"},"nature":{"preset":"soft_forest","seed":553580}};
+
+
+function outdoorItemDefs(){ return ITEMS.filter(i=>i.outdoorOnly); }
+function isOutdoorItemId(id){ return outdoorItemDefs().some(i=>i.id===id); }
 
 function defSizes(def){ return def.sizes || [{sid:"std", name:"", w:def.w||1, d:def.d||1}]; }
 function defColors(def){ return def.colors || []; }
@@ -514,6 +556,243 @@ function sph(r,color,x=0,y=0,z=0){
   m.position.set(x,y,z); m.castShadow = m.receiveShadow = true; return m;
 }
 function shadowOn(o){ o.traverse(m=>{ if(m.isMesh){ m.castShadow=m.receiveShadow=true; } }); }
+
+/* ---------- NatureSystem（家の外側だけ自然な坂・木・岩・草で囲む） ---------- */
+const NATURE_PRESETS = [
+  { id:"soft_forest", name:"やわらか森", ground:0x9bdc85, ground2:0x77c86f, hill:0.78, treeDensity:0.36, rockDensity:0.10, grassDensity:0.58, treeA:0x6fbf68, treeB:0x8fdc7d, trunk:0x9a6a46 },
+  { id:"spring_hill", name:"春の丘", ground:0xaee68f, ground2:0xf3b6d4, hill:0.62, treeDensity:0.24, rockDensity:0.07, grassDensity:0.66, treeA:0x89d982, treeB:0xffb6d9, trunk:0xa77952 },
+  { id:"tiny_mountain", name:"小山の森", ground:0x88c978, ground2:0xb8b0a4, hill:1.12, treeDensity:0.42, rockDensity:0.18, grassDensity:0.42, treeA:0x5fa95d, treeB:0x78bf71, trunk:0x865d3d },
+  { id:"none", name:"なし", ground:0x9bdc85, ground2:0x77c86f, hill:0, treeDensity:0, rockDensity:0, grassDensity:0, treeA:0x6fbf68, treeB:0x8fdc7d, trunk:0x9a6a46 }
+];
+let natureSettings = { preset:"soft_forest", seed: 42831 };
+let natureRoot = null;
+const natureClockItems = [];
+
+function naturePreset(){ return NATURE_PRESETS.find(p=>p.id===natureSettings.preset) || NATURE_PRESETS[0]; }
+function rand01(seed){
+  let t = seed >>> 0;
+  return function(){
+    t += 0x6D2B79F5;
+    let r = Math.imul(t ^ (t >>> 15), 1 | t);
+    r ^= r + Math.imul(r ^ (r >>> 7), 61 | r);
+    return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function hashNoise(x,z,seed){
+  const n = Math.sin(x*127.1 + z*311.7 + seed*0.017) * 43758.5453123;
+  return n - Math.floor(n);
+}
+function smoothstep(edge0, edge1, x){
+  const t = Math.max(0, Math.min(1, (x-edge0)/(edge1-edge0)));
+  return t*t*(3-2*t);
+}
+function distToRoomRect(x,z){
+  const dx = x < 0 ? -x : (x > ROOM.w ? x-ROOM.w : 0);
+  const dz = z < 0 ? -z : (z > ROOM.d ? z-ROOM.d : 0);
+  return Math.hypot(dx,dz);
+}
+function natureHeightAt(x,z,preset=naturePreset()){
+  const dist = distToRoomRect(x,z);
+  const flat = OUTDOOR_EXT + 0.55;
+  const far = OUTDOOR_EXT + 8.5;
+  const slope = smoothstep(flat, far, dist);
+  const wave1 = (hashNoise(Math.floor(x*0.55), Math.floor(z*0.55), natureSettings.seed)-0.5) * 0.32;
+  const wave2 = Math.sin((x+natureSettings.seed*0.01)*0.48) * Math.cos((z-natureSettings.seed*0.013)*0.36) * 0.18;
+  return -0.18 + slope * (preset.hill + wave1 + wave2);
+}
+function makeNatureMat(c1, c2){
+  const mat = new THREE.MeshLambertMaterial({ color:c1, vertexColors:true, side:THREE.DoubleSide });
+  mat.userData.altColor = c2;
+  return mat;
+}
+function buildNatureTerrain(preset){
+  const radius = 12;
+  const step = 1.0;
+  const minX = -radius, maxX = ROOM.w + radius;
+  const minZ = -radius, maxZ = ROOM.d + radius;
+  const nx = Math.round((maxX-minX)/step) + 1;
+  const nz = Math.round((maxZ-minZ)/step) + 1;
+  const verts = [];
+  const uvs = [];
+  const colors = [];
+  const cA = new THREE.Color(preset.ground);
+  const cB = new THREE.Color(preset.ground2);
+  for(let iz=0; iz<nz; iz++){
+    const z = minZ + iz*step;
+    for(let ix=0; ix<nx; ix++){
+      const x = minX + ix*step;
+      const y = natureHeightAt(x,z,preset);
+      verts.push(x,y,z);
+      uvs.push(ix/(nx-1), iz/(nz-1));
+      const patch = smoothstep(0.34, 0.82, hashNoise(Math.floor(x*0.75), Math.floor(z*0.75), natureSettings.seed+91));
+      const farMix = smoothstep(OUTDOOR_EXT+2.0, OUTDOOR_EXT+9.0, distToRoomRect(x,z)) * 0.25;
+      const col = cA.clone().lerp(cB, Math.min(0.55, patch*0.28 + farMix));
+      colors.push(col.r, col.g, col.b);
+    }
+  }
+  const idx = [];
+  for(let iz=0; iz<nz-1; iz++) for(let ix=0; ix<nx-1; ix++){
+    const a = iz*nx+ix, b=a+1, c=a+nx, d=c+1;
+    idx.push(a,c,b, b,c,d);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(verts,3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs,2));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(colors,3));
+  geo.setIndex(idx);
+  geo.computeVertexNormals();
+  const mesh = new THREE.Mesh(geo, makeNatureMat(preset.ground, preset.ground2));
+  mesh.receiveShadow = true;
+  mesh.castShadow = false;
+  mesh.userData.nature = true;
+  return mesh;
+}
+function buildLowpolyTree(preset, r, scale=1){
+  const g = new THREE.Group();
+  const trunkH = (0.55 + r()*0.35) * scale;
+  const trunk = cyl(0.08*scale,0.11*scale,trunkH,preset.trunk,0,trunkH/2,0,6);
+  g.add(trunk);
+  const crownCount = r() < 0.35 ? 3 : 2;
+  for(let i=0;i<crownCount;i++){
+    const h = (0.62 + i*0.38) * scale;
+    const cone = new THREE.Mesh(
+      new THREE.ConeGeometry((0.48-i*0.06)*scale, (0.9-i*0.08)*scale, 7),
+      L(i%2 ? preset.treeB : preset.treeA)
+    );
+    cone.position.set((r()-0.5)*0.05*scale, trunkH + h*0.56, (r()-0.5)*0.05*scale);
+    cone.rotation.y = r()*Math.PI;
+    cone.castShadow = cone.receiveShadow = true;
+    g.add(cone);
+  }
+  return g;
+}
+function buildNatureRock(r, scale=1){
+  const g = new THREE.Group();
+  const c = r()<0.5 ? 0xb8afa2 : 0xcfc8bc;
+  const a = sph(0.25*scale,c,0,0.16*scale,0); a.scale.set(1.35,0.62,0.95); g.add(a);
+  if(r()<0.55){ const b=sph(0.16*scale,0xafa79d,0.22*scale,0.12*scale,0.08*scale); b.scale.set(1.1,0.58,0.9); g.add(b); }
+  return g;
+}
+function buildGrassTuft(preset, r, scale=1){
+  const g = new THREE.Group();
+  const n = 3 + Math.floor(r()*3);
+  for(let i=0;i<n;i++){
+    const blade = box(0.035*scale, (0.22+r()*0.22)*scale, 0.035*scale, r()<0.25?preset.ground2:preset.treeA, 0, 0.12*scale, 0);
+    blade.position.x = (r()-0.5)*0.32*scale;
+    blade.position.z = (r()-0.5)*0.32*scale;
+    blade.rotation.z = (r()-0.5)*0.75;
+    blade.rotation.x = (r()-0.5)*0.55;
+    g.add(blade);
+  }
+  return g;
+}
+function addNatureProp(root, obj, x, z, y, r, scale=1){
+  obj.position.set(x,y,z);
+  obj.rotation.y = r()*Math.PI*2;
+  obj.scale.setScalar(scale);
+  obj.userData.nature = true;
+  root.add(obj);
+}
+function disableNaturePicking(root){
+  root.traverse(o=>{
+    if(o.isMesh){
+      o.raycast = function(){};
+      if(o.userData.nature){ o.castShadow = true; o.receiveShadow = true; }
+    }
+  });
+}
+function rebuildNature(){
+  if(natureRoot){ scene.remove(natureRoot); natureRoot = null; }
+  natureClockItems.length = 0;
+  const preset = naturePreset();
+  updateNatureLabel();
+  if(preset.id === "none") return;
+  const r = rand01(natureSettings.seed);
+  const root = new THREE.Group();
+  root.name = "NatureSystem";
+  const terrain = buildNatureTerrain(preset);
+  root.add(terrain);
+
+  const radius = 11;
+  const spacing = 1.15;
+  for(let x=-radius; x<=ROOM.w+radius; x+=spacing){
+    for(let z=-radius; z<=ROOM.d+radius; z+=spacing){
+      const jx = x + (r()-0.5)*0.8;
+      const jz = z + (r()-0.5)*0.8;
+      const dist = distToRoomRect(jx,jz);
+      if(dist < OUTDOOR_EXT + 1.05 || dist > radius - 0.4) continue;
+      const isSouth = jz > ROOM.d;
+      const densityMul = isSouth && dist < OUTDOOR_EXT + 4.5 ? 0.38 : 1.0;
+      const y = natureHeightAt(jx,jz,preset) + 0.02;
+      const roll = r();
+      if(roll < preset.treeDensity * 0.22 * densityMul){
+        const sc = (0.8 + r()*0.65) * (isSouth ? 0.78 : 1.0);
+        const tree = buildLowpolyTree(preset, r, sc);
+        addNatureProp(root, tree, jx, jz, y, r, 1);
+        if(r()<0.35) natureClockItems.push(tree);
+      }else if(roll < preset.treeDensity * 0.22 * densityMul + preset.rockDensity * 0.18){
+        addNatureProp(root, buildNatureRock(r, 0.8+r()*0.8), jx, jz, y, r, 1);
+      }else if(roll < preset.treeDensity * 0.22 * densityMul + preset.rockDensity * 0.18 + preset.grassDensity * 0.24){
+        addNatureProp(root, buildGrassTuft(preset, r, 0.8+r()*0.8), jx, jz, y, r, 1);
+      }
+    }
+  }
+
+  // 家の四角い外周を柔らかく隠す「なじませ帯」。小さな草と石だけを薄く置く。
+  for(let i=0;i<70;i++){
+    const side = Math.floor(r()*4);
+    let x,z;
+    if(side===0){ x = r()*ROOM.w; z = -OUTDOOR_EXT - r()*1.2; }
+    else if(side===1){ x = r()*ROOM.w; z = ROOM.d + OUTDOOR_EXT + r()*1.2; }
+    else if(side===2){ x = -OUTDOOR_EXT - r()*1.2; z = r()*ROOM.d; }
+    else { x = ROOM.w + OUTDOOR_EXT + r()*1.2; z = r()*ROOM.d; }
+    x += (r()-0.5)*0.7; z += (r()-0.5)*0.7;
+    const y = natureHeightAt(x,z,preset) + 0.02;
+    const obj = r()<0.82 ? buildGrassTuft(preset, r, 0.55+r()*0.55) : buildNatureRock(r, 0.45+r()*0.35);
+    addNatureProp(root, obj, x, z, y, r, 1);
+  }
+
+  // 遠景の木立。低密度の大きめシルエットで「囲まれてる感」を出す。
+  for(let i=0;i<34;i++){
+    const ang = r()*Math.PI*2;
+    const rr = 10.0 + r()*2.3;
+    const x = ROOM.w/2 + Math.cos(ang)*(ROOM.w/2+rr);
+    const z = ROOM.d/2 + Math.sin(ang)*(ROOM.d/2+rr);
+    if(distToRoomRect(x,z) < OUTDOOR_EXT+5.0) continue;
+    const y = natureHeightAt(x,z,preset) + 0.02;
+    const tree = buildLowpolyTree(preset, r, 1.25+r()*0.75);
+    addNatureProp(root, tree, x, z, y, r, 1);
+  }
+
+  disableNaturePicking(root);
+  natureRoot = root;
+  scene.add(natureRoot);
+}
+function updateNatureLabel(){
+  const el = document.getElementById("nature-label");
+  if(el) el.textContent = "外景：" + naturePreset().name;
+}
+function cycleNaturePreset(){
+  const i = NATURE_PRESETS.findIndex(p=>p.id===natureSettings.preset);
+  const next = NATURE_PRESETS[(i+1) % NATURE_PRESETS.length];
+  natureSettings.preset = next.id;
+  rebuildNature();
+  toast("外景：" + next.name + " 🌿");
+  sfx("kira");
+}
+function rerollNature(){
+  natureSettings.seed = Math.floor(Math.random()*999999);
+  rebuildNature();
+  toast("外景を再生成したよ 🎲");
+  sfx("kira");
+}
+function tickNature(t){
+  for(let i=0;i<natureClockItems.length;i++){
+    const g = natureClockItems[i];
+    const sway = Math.sin(t*0.85 + i*1.73) * 0.025;
+    g.rotation.z = sway;
+  }
+}
 
 /* ---------- 床 ---------- */
 const floorGroups = [null, null];
@@ -849,6 +1128,26 @@ function setSlot(l,side,i,slotId,silent){
 }
 
 /* ---------- 家具ビルダー（cs=カラーセット, sid=サイズ） ---------- */
+function buildFlowerbedMesh(cs, cells=1){
+  const g = new THREE.Group();
+  const W = cells === 2 ? 1.82 : 0.86;
+  g.add(box(W,0.22,0.72, cs.main, 0,0.13,0));
+  g.add(box(W-0.14,0.12,0.58, 0x8a5a38, 0,0.22,0));
+  g.add(box(W+0.06,0.08,0.08, cs.deep ?? CSET.woodD.deep, 0,0.28,-0.38));
+  g.add(box(W+0.06,0.08,0.08, cs.deep ?? CSET.woodD.deep, 0,0.28, 0.38));
+  g.add(box(0.08,0.08,0.72, cs.deep ?? CSET.woodD.deep, -W/2,0.28,0));
+  g.add(box(0.08,0.08,0.72, cs.deep ?? CSET.woodD.deep,  W/2,0.28,0));
+  const n = cells === 2 ? 7 : 4;
+  const colors = [0xff8fc4,0xffd66e,0xd9b8ff,0xffffff,0x9fd9ff];
+  for(let i=0;i<n;i++){
+    const x = -W/2 + 0.22 + (W-0.44) * (n===1 ? 0.5 : i/(n-1));
+    const z = (i%2 ? 0.16 : -0.12);
+    g.add(cyl(0.015,0.015,0.18,0x6fbf68,x,0.38,z,6));
+    g.add(sph(0.06, colors[i%colors.length], x,0.5,z));
+    g.add(sph(0.025,0xfff3b0,x,0.55,z));
+  }
+  return g;
+}
 const itemBuilders = {
   bed(cs, sid){
     const g = new THREE.Group();
@@ -1219,6 +1518,53 @@ const itemBuilders = {
     g.add(sph(0.04,0xffd66e, 0.3,0.35,0.45));
     return g;
   },
+  toilet(cs){
+    const g = new THREE.Group();
+    g.add(box(0.5,0.58,0.24, cs.lite, 0,0.48,-0.28));
+    g.add(box(0.38,0.08,0.08, cs.deep ?? 0xe8ddd0, 0,0.8,-0.14));
+    const bowl = cyl(0.28,0.22,0.26, cs.main, 0,0.28,0.12, 20);
+    bowl.scale.z = 1.18; g.add(bowl);
+    const hole = cyl(0.17,0.14,0.03, 0xcdeeff, 0,0.43,0.12, 20);
+    hole.scale.z = 1.18; g.add(hole);
+    const seat = new THREE.Mesh(new THREE.TorusGeometry(0.22,0.035,8,24), L(0xfffdf8));
+    seat.position.set(0,0.46,0.12); seat.rotation.x = Math.PI/2; seat.scale.z = 1.18; g.add(seat);
+    g.add(box(0.22,0.18,0.18, cs.lite, 0,0.13,0.03));
+    g.add(sph(0.035,0xffd66e, 0.18,0.66,-0.16));
+    return g;
+  },
+  bathtub(cs){
+    const g = new THREE.Group();
+    g.add(box(1.8,0.46,0.82, cs.main, 0,0.26,0));
+    g.add(box(1.62,0.34,0.64, 0xfffdf8, 0,0.36,0));
+    const water = box(1.42,0.035,0.48, 0x9fd9ff, 0,0.55,0);
+    water.material.transparent = true; water.material.opacity = 0.62; g.add(water);
+    g.add(box(1.9,0.08,0.92, cs.lite, 0,0.56,0));
+    g.add(box(1.58,0.09,0.56, 0xfffdf8, 0,0.585,0));
+    g.add(cyl(0.035,0.035,0.32,0xcfd6e0, -0.68,0.78,-0.22, 8));
+    const spout = cyl(0.028,0.028,0.28,0xcfd6e0, -0.56,0.8,-0.1, 8);
+    spout.rotation.z = Math.PI/2; g.add(spout);
+    g.add(sph(0.08,0xffffff, 0.42,0.64,0.12));
+    g.add(sph(0.06,0xffffff, 0.56,0.66,0.0));
+    g.add(sph(0.045,0xffffff, 0.28,0.66,-0.06));
+    return g;
+  },
+  washbasin(cs){
+    const g = new THREE.Group();
+    g.add(box(0.72,0.56,0.54, cs.lite, 0,0.28,0));
+    g.add(box(0.78,0.1,0.62, cs.main, 0,0.61,0));
+    const basin = cyl(0.26,0.2,0.12,0xfffdf8,0,0.69,0.05,20);
+    basin.scale.z = 0.72; g.add(basin);
+    g.add(cyl(0.035,0.035,0.2,0xcfd6e0, 0,0.84,-0.08, 8));
+    const spout = cyl(0.025,0.025,0.18,0xcfd6e0, 0,0.91,0.02, 8);
+    spout.rotation.x = Math.PI/2; g.add(spout);
+    g.add(sph(0.035,0xff8fa0,-0.12,0.77,-0.12));
+    g.add(sph(0.035,0x9fd9ff, 0.12,0.77,-0.12));
+    g.add(box(0.52,0.68,0.06, cs.main, 0,1.15,-0.25));
+    g.add(box(0.42,0.55,0.035,0xcdeeff, 0,1.15,-0.21));
+    g.add(box(0.42,0.1,0.035,0xfff8f0, 0,0.35,0.29));
+    g.add(sph(0.022,0xffd66e,0,0.35,0.32));
+    return g;
+  },
   chest(cs){
     const g = new THREE.Group();
     g.add(box(0.8,0.5,0.6, cs.lite, 0,0.25,0));
@@ -1244,6 +1590,43 @@ const itemBuilders = {
       const f=sph(0.08, i===1? cs.deep : cs.main, dx,0.58,dz); f.scale.y=1.15; g.add(f);
       g.add(sph(0.035,0xfff3b0, dx,0.65,dz));
     });
+    return g;
+  },
+  flowerbed_1(cs){
+    return buildFlowerbedMesh(cs, 1);
+  },
+  flowerbed_2(cs){
+    return buildFlowerbedMesh(cs, 2);
+  },
+  yard_tree(cs){
+    const g = new THREE.Group();
+    const trunk = cyl(0.09,0.12,0.62, CSET.woodD.main, 0,0.31,0, 6);
+    g.add(trunk);
+    for(let i=0;i<3;i++){
+      const cone = new THREE.Mesh(
+        new THREE.ConeGeometry((0.46-i*0.07), (0.72-i*0.06), 7),
+        L(i%2 ? 0x7fd976 : 0x68bf65)
+      );
+      cone.position.set(0,0.78+i*0.28,0);
+      cone.rotation.y = i*0.7;
+      cone.castShadow = cone.receiveShadow = true;
+      g.add(cone);
+    }
+    g.add(cyl(0.32,0.34,0.06,0x8fdc7d,0,0.035,0,14));
+    return g;
+  },
+  weeds(cs){
+    const g = new THREE.Group();
+    const greens = [0x6fbf68, 0x78c95f, 0x8fdc7d, 0xb3d86a];
+    for(let i=0;i<9;i++){
+      const blade = box(0.035, 0.18 + (i%4)*0.05, 0.035, greens[i%greens.length], 0,0.12,0);
+      blade.position.x = Math.cos(i*2.2) * (0.08 + (i%3)*0.04);
+      blade.position.z = Math.sin(i*2.2) * (0.08 + (i%3)*0.04);
+      blade.rotation.z = (i%2 ? 0.35 : -0.35);
+      blade.rotation.x = (i%3 - 1) * 0.25;
+      g.add(blade);
+    }
+    g.add(cyl(0.22,0.22,0.035,0x75c468,0,0.02,0,14));
     return g;
   },
 };
@@ -1314,6 +1697,34 @@ const wallItemBuilders = {
     g.add(sph(0.06, 0xffffff, 0.16, -0.16, 0.06));
     g.add(box(0.28, 0.035, 0.025, CSET.woodL.deep, 0.02, -0.3, 0.06));
     g.add(box(0.18, 0.03, 0.025, CSET.woodL.deep, -0.05, -0.36, 0.06));
+    return g;
+  },
+  triangle_deco(cs){
+    const g = new THREE.Group();
+    g.add(box(0.92,0.035,0.025, CSET.woodL.deep, 0,0.16,0.04));
+    const cols = [cs.main, cs.lite ?? 0xfff8f0, cs.deep ?? cs.main, 0xfff8f0];
+    for(let i=0;i<4;i++){
+      const shape = new THREE.Shape();
+      shape.moveTo(0, 0.09);
+      shape.lineTo(-0.09, -0.09);
+      shape.lineTo(0.09, -0.09);
+      shape.lineTo(0, 0.09);
+      const tri = new THREE.Mesh(new THREE.ShapeGeometry(shape), L(cols[i%cols.length]));
+      tri.position.set(-0.33 + i*0.22, -0.005, 0.065);
+      tri.rotation.z = (i%2 ? 0.04 : -0.04);
+      g.add(tri);
+    }
+    for(const x of [-0.44,0.44]) g.add(sph(0.025,0xffd66e,x,0.16,0.07));
+    return g;
+  },
+  wall_towel(cs){
+    const g = new THREE.Group();
+    g.add(box(0.58,0.045,0.045,0xc89a6e, 0,0.18,0.06));
+    for(const x of [-0.31,0.31]) g.add(sph(0.035,0xffd66e,x,0.18,0.07));
+    g.add(box(0.42,0.42,0.045, cs.main, 0,-0.05,0.08));
+    g.add(box(0.36,0.055,0.052, cs.lite ?? 0xfff8f0, 0,0.05,0.105));
+    g.add(box(0.055,0.34,0.052, cs.deep ?? 0xe8ddd0, 0.14,-0.08,0.11));
+    g.add(box(0.36,0.055,0.052, 0xfff8f0, 0,-0.24,0.105));
     return g;
   },
   wallshelf(cs){
@@ -1422,6 +1833,7 @@ function canPlaceItem(def, sid, l, x, z, rot){
   if(def.stairs && l!==0) return false;                       // かいだんは1Fのみ
   const { cells } = itemCells(def, sid, x, z, rot);
   for(const [cx,cz] of cells){
+    if(def.outdoorOnly && isInsideRoomCell(cx,cz)) return false; // 外用は外床の上だけ
     if(!isValidFloorCell(l,cx,cz)) return false;
     if(def.stairs && !isInsideRoomCell(cx,cz)) return false;  // かいだんは室内だけ
     if(def.layer!=="rug" && occ.has(fk(l,cx,cz))) return false;
@@ -1648,46 +2060,41 @@ function rebuildAll(){
   rebuildPedestal();
   rebuildFloor(0); rebuildFloor(1);
   rebuildOutdoor(0); rebuildOutdoor(1);
+  rebuildNature();
   for(const l of [0,1]) for(const s of ["N","S","W","E"]) rebuildWall(l, s);
   camCtl.target.set(ROOM.w/2, lvlY(activeLevel)+1.0, ROOM.d/2);
   updateCamera();
 }
-function defaultRoom(){
-  ROOM = { w:8, d:6 };
+function applyRoomData(data){
+  const w = Math.max(SIZE_LIMIT.wMin, Math.min(SIZE_LIMIT.wMax, data.room.w));
+  const d = Math.max(SIZE_LIMIT.dMin, Math.min(SIZE_LIMIT.dMax, data.room.d));
   clearAll();
+  ROOM = { w, d };
+  if(data.nature){
+    natureSettings = {
+      preset: NATURE_PRESETS.some(n=>n.id===data.nature.preset) ? data.nature.preset : "soft_forest",
+      seed: Number.isFinite(data.nature.seed) ? data.nature.seed : 42831
+    };
+  }else{
+    natureSettings = { preset:"soft_forest", seed: 42831 };
+  }
+  const lvls = data.levels || [{ floor:data.floor, walls:data.walls, items:data.items, wallItems:data.wallItems }];
+  for(let l=0;l<Math.min(2,lvls.length);l++){
+    for(const e of (lvls[l].floor||[])) if(e.x<w && e.z<d) floorMapL[l][`${e.x},${e.z}`] = e.mat;
+    for(const e of (lvls[l].outdoor||[])) if(outdoorInBand(e.x,e.z)) outdoorMapL[l][`${e.x},${e.z}`] = e.mat;
+    for(const e of (lvls[l].walls||[])) if(e.i<((e.side==="N"||e.side==="S")?w:d))
+      wallMapL[l][`${e.side}:${e.i}`] = { mat:e.mat||"wp_cream", slot:e.slot||null };
+  }
   rebuildAll();
-  addDefaultBalcony();
-  setSlot(0,"N", 5, "door_pink", true);
-  setSlot(0,"N", 2, "window_flower", true);
-  setSlot(0,"W", 3, "window_round", true);
-  setSlot(1,"N", 3, "window_round", true);
-  setSlot(1,"W", 2, "window_wide", true);
-  addItem("bed","single","pink",   0, 0, 0, 0, true);
-  addItem("rug","m","pink",        0, 3, 2, 0, true);
-  addItem("table","square","woodL",0, 3, 3, 0, true);
-  addItem("stool","round","yellow",0, 4, 3, 0, true);
-  addItem("desk","study","white",  0, 1, 5, 0, true);
-  addItem("side_table",null,"mint",0, 7, 4, 0, true);
-  addItem("lamp",null,"yellow",    0, 7, 0, 0, true);
-  addItem("tv","std",null,         0, 3, 0, 0, true);
-  addItem("kitchen",null,"white",  0, 0, 3, 1, true);
-  addItem("cushion",null,"mint",   0, 5, 4, 0, true);
-  addItem("sofa","double","sky",   0, 5, 5, 0, true);
-  addItem("stairs","std","woodL",  0, 6, 1, 0, true);
-  addItem("partition","s2","white",0, 2, 4, 0, true);
-  addWallItem("clock","white",  0, "N", 3, true);
-  addWallItem("art","heart",    0, "W", 1, true);
-  addWallItem("painting","mint",0, "S", 5, true);
-  addItem("rug","l","lavender",    1, 2, 2, 0, true);
-  addItem("cushion",null,"lavender",1, 3, 3, 0, true);
-  addItem("shelf","mini","woodL",  1, 0, 0, 0, true);
-  addItem("vanity","wide","pink",  1, 5, 0, 0, true);
-  addItem("bench","short","mint",  1, 1, 5, 0, true);
-  addItem("toybox","mini","yellow",1, 5, 4, 0, true);
-  addItem("floor_mirror",null,"white",1, 7, 3, 0, true);
-  addWallItem("art","star",     1, "N", 4, true);
-  addWallItem("poster","lavender",1, "E", 3, true);
+  for(let l=0;l<Math.min(2,lvls.length);l++){
+    for(const e of (lvls[l].items||[])) addItem(e.id, e.size, e.color, l, e.x, e.z, e.rot, true);
+    for(const e of (lvls[l].wallItems||[])) restoreWallItemData({...e, l:e.l ?? l}, true);
+  }
   undoStack.length = 0;
+}
+
+function defaultRoom(){
+  applyRoomData(DEFAULT_ROOM_DATA);
 }
 
 /* ---------- ゴースト / ハイライト ---------- */
@@ -1696,7 +2103,7 @@ const ghostBad = new THREE.MeshLambertMaterial({ color:0xff7e79, transparent:tru
 const hlMat    = new THREE.MeshBasicMaterial({ color:0xffffff, transparent:true, opacity:0.35 });
 const hlBad    = new THREE.MeshBasicMaterial({ color:0xff7e79, transparent:true, opacity:0.32 });
 let ghost = null, ghostInfo = null;
-function clearGhost(){ if(ghost){ scene.remove(ghost); ghost=null; ghostInfo=null; } }
+function clearGhost(){ if(ghost){ scene.remove(ghost); ghost=null; ghostInfo=null; } hideConfirmBar(); }
 function setGhostMaterial(obj, ok){
   obj.traverse(o=>{ if(o.isMesh){ o.material = ok?ghostMat:ghostBad; o.castShadow=false; o.receiveShadow=false; } });
 }
@@ -1711,7 +2118,7 @@ let rotSel = 0, soundOn = true;
 function curDef(){
   if(mode==="furn") return ITEMS.find(i=>i.id===selItem);
   if(mode==="part") return ITEMS.find(i=>i.id===selPart);
-  if(mode==="bal") return null;
+  if(mode==="bal") return isOutdoorItemId(selOutdoor) ? ITEMS.find(i=>i.id===selOutdoor) : null;
   return WALL_ITEMS.find(i=>i.id===selWallItem);
 }
 function curSid(def){ return selSize[def.id] || defSizes(def)[0].sid; }
@@ -1734,7 +2141,7 @@ function chipHTML(it){
 }
 function buildVariantBar(){
   variantbar.innerHTML = "";
-  if(mode!=="furn" && mode!=="part" && mode!=="wallitem") return;
+  if(mode!=="furn" && mode!=="part" && mode!=="wallitem" && !(mode==="bal" && isOutdoorItemId(selOutdoor))) return;
   const def = curDef();
   if(!def) return;
   const sizes = def.sizes || [];
@@ -1775,7 +2182,7 @@ function buildHotbar(){
   }
   const conf = {
     floor:   { list:FLOORS,     get:()=>selFloor,    set:v=>selFloor=v },
-    bal:     { list:OUTDOOR_TILES, get:()=>selOutdoor, set:v=>selOutdoor=v },
+    bal:     { list:OUTDOOR_TILES.concat(outdoorItemDefs()), get:()=>selOutdoor, set:v=>selOutdoor=v },
     wall:    { list:WALLPAPERS, get:()=>selWall,     set:v=>selWall=v },
     slot:    { list:SLOTS,      get:()=>selSlot,     set:v=>selSlot=v },
     furn:    { list:ITEMS.filter(i=>!i.edgeWall), get:()=>selItem,     set:v=>selItem=v },
@@ -1821,7 +2228,11 @@ function toast(msg){
   clearTimeout(t._tm); t._tm = setTimeout(()=>t.classList.remove("show"), 1700);
 }
 
-document.getElementById("btn-rot").onclick  = ()=>{ rotSel=(rotSel+1)%4; clearGhost(); sfx("tick"); toast("くるっ 🔄"); };
+document.getElementById("btn-rot").onclick  = ()=>{
+  rotSel=(rotSel+1)%4; sfx("tick"); toast("くるっ 🔄");
+  if(typeof touchPreview!=="undefined" && touchPreview && ghostInfo && ghostInfo.kind==="item") refreshPendingGhost();
+  else clearGhost();
+};
 document.getElementById("btn-undo").onclick = doUndo;
 document.getElementById("btn-help").onclick = ()=>document.getElementById("help").classList.add("show");
 document.getElementById("btn-help-close").onclick = ()=>document.getElementById("help").classList.remove("show");
@@ -1831,6 +2242,8 @@ document.getElementById("btn-snd").onclick = function(){
   soundOn=!soundOn;
   document.getElementById("snd-label").textContent = "サウンド：" + (soundOn?"ON":"OFF");
 };
+document.getElementById("btn-nature-cycle").onclick = ()=>cycleNaturePreset();
+document.getElementById("btn-nature-reroll").onclick = ()=>rerollNature();
 document.getElementById("btn-day").onclick = function(){
   isDay=!isDay; this.textContent = isDay?"🌞":"🌙";
   toast(isDay?"おはよう！ 🌞":"おやすみモード 🌙");
@@ -1885,6 +2298,7 @@ function resizeRoom(w, d){
   recomputeHoles();
   undoStack.length = 0;
   rebuildAll();
+  frameRoom();
   toast(`${w}×${d} のおへやになったよ 📐`);
   sfx("kira");
 }
@@ -1941,6 +2355,7 @@ function exportRoomJSON(){
     levels,
     holes: [...holeSet].map(k=>{ const [x,z]=k.split(",").map(Number); return {x,z}; }),
     palette: PALETTE,
+    nature: { ...natureSettings },
   };
 }
 function download(name, obj){
@@ -1955,13 +2370,36 @@ document.getElementById("btn-save").onclick = ()=>{
   document.getElementById("menu").classList.remove("show");
   toast("room.json を保存したよ 💾");
 };
+function puniConfirm(message, onYes){
+  // window.confirm はアプリ内ブラウザでブロックされることがあるので自前ダイアログを使う
+  let ov = document.getElementById("puni-confirm");
+  if(!ov){
+    ov = document.createElement("div");
+    ov.className = "overlay";
+    ov.id = "puni-confirm";
+    ov.innerHTML = `<div class="panel" style="text-align:center">
+      <h2>🧹 かくにん</h2>
+      <div id="puni-confirm-msg" style="line-height:1.9"></div>
+      <div style="display:flex;gap:12px;justify-content:center;margin-top:16px">
+        <button class="ok-btn" id="puni-confirm-no"
+          style="margin:0;background:#cfc4b8;box-shadow:0 4px 0 #b3a596;">やめる</button>
+        <button class="ok-btn" id="puni-confirm-yes" style="margin:0">けす！</button>
+      </div></div>`;
+    document.body.appendChild(ov);
+  }
+  document.getElementById("puni-confirm-msg").innerHTML = message;
+  ov.classList.add("show");
+  document.getElementById("puni-confirm-no").onclick = ()=>{ ov.classList.remove("show"); };
+  document.getElementById("puni-confirm-yes").onclick = ()=>{ ov.classList.remove("show"); onYes(); };
+}
 document.getElementById("btn-clear-furniture").onclick = ()=>{
   const count = items.length + wallItems.length;
   if(!count){ toast("消す家具がないよ 🧹"); return; }
-  const ok = confirm("配置した家具・かべかけ・しきりかべ・階段をすべて削除します。\n床・壁紙・窓・ドアは残します。よろしいですか？");
-  if(!ok) return;
-  clearFurnitureOnly(false);
-  document.getElementById("menu").classList.remove("show");
+  puniConfirm("配置した家具・かべかけ・しきりかべ・階段を<br>すべて削除します。<br><b>床・壁紙・窓・ドアは残ります。</b>", ()=>{
+    clearFurnitureOnly(false);
+    document.getElementById("menu").classList.remove("show");
+    toast("家具をおかたづけしたよ 🧹");
+  });
 };
 
 document.getElementById("btn-cat").onclick = ()=>{
@@ -1973,10 +2411,11 @@ document.getElementById("btn-cat").onclick = ()=>{
       .map(([k,v])=>[k,{ name:v.name, main:v.main, lite:v.lite, deep:v.deep }])),
     floors: FLOORS.map(f=>({ id:f.id, name:f.name, color:f.c, color2:f.c2 ?? null })),
     outdoorTiles: OUTDOOR_TILES.filter(t=>!t.clear).map(t=>({ id:t.id, name:t.name, color:t.c, color2:t.c2 ?? null })),
+    naturePresets: NATURE_PRESETS.map(n=>({ id:n.id, name:n.name, hill:n.hill, treeDensity:n.treeDensity, rockDensity:n.rockDensity, grassDensity:n.grassDensity })),
     wallpapers: WALLPAPERS.map(w=>({ id:w.id, name:w.name, upper:w.up, lower:w.low })),
     slots: SLOTS.filter(s=>s.kind!=="clear").map(s=>({ id:s.id, name:s.name, kind:s.kind, accent:s.accent ?? null, span:s.span ?? 1 })),
     items: ITEMS.map(i=>({
-      id:i.id, name:i.name, layer:i.layer, sit:!!i.sit, stairs:!!i.stairs, edgeWall:!!i.edgeWall, partitionKind:i.partitionKind||null,
+      id:i.id, name:i.name, layer:i.layer, sit:!!i.sit, stairs:!!i.stairs, edgeWall:!!i.edgeWall, outdoorOnly:!!i.outdoorOnly, partitionKind:i.partitionKind||null,
       sizes: defSizes(i).map(s=>({ sid:s.sid, name:s.name, w:s.w, d:s.d })),
       colors: defColors(i),
     })),
@@ -1992,24 +2431,9 @@ document.getElementById("file-in").onchange = function(){
   r.onload = ()=>{
     try{
       const data = JSON.parse(r.result);
-      const w = Math.max(SIZE_LIMIT.wMin, Math.min(SIZE_LIMIT.wMax, data.room.w));
-      const d = Math.max(SIZE_LIMIT.dMin, Math.min(SIZE_LIMIT.dMax, data.room.d));
-      clearAll();
-      ROOM = { w, d };
-      const lvls = data.levels || [{ floor:data.floor, walls:data.walls, items:data.items, wallItems:data.wallItems }];
-      for(let l=0;l<Math.min(2,lvls.length);l++){
-        for(const e of (lvls[l].floor||[])) if(e.x<w && e.z<d) floorMapL[l][`${e.x},${e.z}`] = e.mat;
-        for(const e of (lvls[l].outdoor||[])) if(outdoorInBand(e.x,e.z)) outdoorMapL[l][`${e.x},${e.z}`] = e.mat;
-        for(const e of (lvls[l].walls||[])) if(e.i<((e.side==="N"||e.side==="S")?w:d))
-          wallMapL[l][`${e.side}:${e.i}`] = { mat:e.mat||"wp_cream", slot:e.slot||null };
-      }
-      rebuildAll();
-      for(let l=0;l<Math.min(2,lvls.length);l++){
-        for(const e of (lvls[l].items||[])) addItem(e.id, e.size, e.color, l, e.x, e.z, e.rot, true);
-        for(const e of (lvls[l].wallItems||[])) restoreWallItemData({...e, l}, true);
-      }
-      undoStack.length = 0;
+      applyRoomData(data);
       setActiveLevel(0);
+      frameRoom();
       toast("ロードしたよ 📂");
     }catch(err){ toast("読みこめなかった…ファイルを確認してね"); }
   };
@@ -2022,7 +2446,7 @@ const camCtl = { target:new THREE.Vector3(4,1.0,3), theta:Math.PI*0.25, phi:Math
 function updateCamera(){
   if(typeof clampCameraTarget === "function") clampCameraTarget();
   camCtl.phi  = Math.max(0.1, Math.min(Math.PI*0.47, camCtl.phi));
-  camCtl.dist = Math.max(6.5, Math.min(26, camCtl.dist));
+  camCtl.dist = Math.max(6.5, Math.min(36, camCtl.dist));
   const sp = Math.sin(camCtl.phi), cp = Math.cos(camCtl.phi);
   camera.position.set(
     camCtl.target.x + camCtl.dist*sp*Math.sin(camCtl.theta),
@@ -2137,6 +2561,10 @@ function updateGhost(){
   }else if(mode==="bal"){
     const cell = climb(hit.object, "cell");
     if(!cell || !cell.outdoor){ clearGhost(); return; }
+    if(isOutdoorItemId(selOutdoor)){
+      placeItemGhost(cell, hit.point);
+      return;
+    }
     const ok = selOutdoor==="_clear" ? !!outdoorMapL[activeLevel][okKey(cell.x,cell.z)] : outdoorInBand(cell.x,cell.z);
     if(!ghost || ghostInfo.kind!=="balhl"){
       clearGhost();
@@ -2210,42 +2638,50 @@ function updateGhost(){
   }else if(mode==="furn" || mode==="part"){
     const cell = climb(hit.object, "cell");
     if(!cell){ clearGhost(); return; }
-    const itemId = mode==="part" ? selPart : selItem;
-    const def = ITEMS.find(f=>f.id===itemId);
-    const sid = curSid(def), cid = curCid(def);
-    const edgeWall = isEdgeWall(def);
-    let px, pz, gx, gz, ok;
-    if(edgeWall){
-      const place = edgeWallFromPoint(def, sid, hit.point, rotSel);
-      px = place.x; pz = place.z; gx = place.cx; gz = place.cz;
-      ok = canPlaceItem(def, sid, activeLevel, px, pz, rotSel);
-    }else{
-      const { w, d } = itemCells(def, sid, 0, 0, rotSel);
-      if(cell.outdoor){
-        px = cell.x - Math.floor((w-1)/2);
-        pz = cell.z - Math.floor((d-1)/2);
-      }else{
-        px = Math.min(Math.max(cell.x - Math.floor((w-1)/2), 0), ROOM.w - w);
-        pz = Math.min(Math.max(cell.z - Math.floor((d-1)/2), 0), ROOM.d - d);
-      }
-      gx = px + w/2; gz = pz + d/2;
-      ok = canPlaceItem(def, sid, activeLevel, px, pz, rotSel);
-    }
-    if(!ghost || ghostInfo.kind!=="item" || ghostInfo.id!==itemId || ghostInfo.rot!==rotSel
-       || ghostInfo.sid!==sid || ghostInfo.cid!==cid){
-      clearGhost();
-      ghost = buildItemMesh(def, sid, cid);
-      ghost.rotation.y = -rotSel*Math.PI/2;
-      scene.add(ghost);
-      ghostInfo = { kind:"item", id:itemId, rot:rotSel, sid, cid, edgeWall };
-    }
-    setGhostMaterial(ghost, ok);
-    ghost.position.set(gx, lvlY(activeLevel), gz);
-    Object.assign(ghostInfo, { x:px, z:pz, ok, edgeWall });
+    placeItemGhost(cell, hit.point);
 
   }else{
     clearGhost();
   }
+}
+
+/* 家具・しきりのゴースト配置（タップセル＋ワールド点から計算）。
+   仮置き中の回転リフレッシュでも同じ計算を使う。 */
+function placeItemGhost(cell, point){
+  const itemId = mode==="part" ? selPart : (mode==="bal" ? selOutdoor : selItem);
+  const def = ITEMS.find(f=>f.id===itemId);
+  const sid = curSid(def), cid = curCid(def);
+  const edgeWall = isEdgeWall(def);
+  let px, pz, gx, gz, ok;
+  if(edgeWall){
+    const place = edgeWallFromPoint(def, sid, point, rotSel);
+    px = place.x; pz = place.z; gx = place.cx; gz = place.cz;
+    ok = canPlaceItem(def, sid, activeLevel, px, pz, rotSel);
+  }else{
+    const { w, d } = itemCells(def, sid, 0, 0, rotSel);
+    if(cell.outdoor){
+      px = cell.x - Math.floor((w-1)/2);
+      pz = cell.z - Math.floor((d-1)/2);
+    }else{
+      px = Math.min(Math.max(cell.x - Math.floor((w-1)/2), 0), ROOM.w - w);
+      pz = Math.min(Math.max(cell.z - Math.floor((d-1)/2), 0), ROOM.d - d);
+    }
+    gx = px + w/2; gz = pz + d/2;
+    ok = canPlaceItem(def, sid, activeLevel, px, pz, rotSel);
+  }
+  if(!ghost || ghostInfo.kind!=="item" || ghostInfo.id!==itemId || ghostInfo.rot!==rotSel
+     || ghostInfo.sid!==sid || ghostInfo.cid!==cid){
+    clearGhost();
+    ghost = buildItemMesh(def, sid, cid);
+    ghost.rotation.y = -rotSel*Math.PI/2;
+    scene.add(ghost);
+    ghostInfo = { kind:"item", id:itemId, rot:rotSel, sid, cid, edgeWall };
+  }
+  setGhostMaterial(ghost, ok);
+  ghost.position.set(gx, lvlY(activeLevel), gz);
+  Object.assign(ghostInfo, { x:px, z:pz, ok, edgeWall,
+    _cell:{ x:cell.x, z:cell.z, outdoor:cell.outdoor },
+    _pt: point ? point.clone() : null });
 }
 
 function doAction(){
@@ -2274,6 +2710,12 @@ function doAction(){
     return;
   }
   if(mode==="bal"){
+    if(isOutdoorItemId(selOutdoor)){
+      if(!ghostInfo || ghostInfo.kind!=="item" || !ghostInfo.ok){ sfx("nope"); toast("外床の上に置いてね 🌿"); return; }
+      const def = ITEMS.find(f=>f.id===selOutdoor);
+      addItem(selOutdoor, curSid(def), curCid(def), activeLevel, ghostInfo.x, ghostInfo.z, rotSel);
+      return;
+    }
     if(ghostInfo && ghostInfo.kind==="balhl" && ghostInfo.ok) setOutdoorTile(activeLevel, ghostInfo.x, ghostInfo.z, selOutdoor);
     else { sfx("nope"); }
     return;
@@ -2303,11 +2745,75 @@ function doAction(){
   }
 }
 
+/* ---------- スマホ2段階配置（タップ＝仮置き → ✅で決定） ---------- */
+let touchPreview = false;
+const confirmBar = document.getElementById("confirm-bar");
+function previewModes(){ return mode==="furn" || mode==="part" || mode==="wallitem" || mode==="slot" || (mode==="bal" && isOutdoorItemId(selOutdoor)); }
+function showConfirmBar(){
+  touchPreview = true;
+  // しきり・家具のときだけ回転ボタンを表示
+  document.getElementById("btn-confirm-rot").style.display =
+    (mode==="furn" || mode==="part" || (mode==="bal" && isOutdoorItemId(selOutdoor))) ? "grid" : "none";
+  confirmBar.style.bottom = ((sheetEl ? sheetEl.offsetHeight : 200) + 16) + "px";
+  confirmBar.classList.add("show");
+}
+function hideConfirmBar(){
+  touchPreview = false;
+  if(confirmBar) confirmBar.classList.remove("show");
+}
+function refreshPendingGhost(){
+  if(ghostInfo && ghostInfo.kind==="item" && ghostInfo._cell)
+    placeItemGhost(ghostInfo._cell, ghostInfo._pt);
+}
+function commitPending(){
+  if(!ghostInfo){ hideConfirmBar(); return; }
+  if((mode==="furn" || mode==="part" || (mode==="bal" && isOutdoorItemId(selOutdoor))) && ghostInfo.kind==="item"){
+    if(!ghostInfo.ok){ sfx("nope"); toast(mode==="bal" ? "外床の上に置いてね 🌿" : "そこには置けないよ"); return; }
+    const itemId = mode==="part" ? selPart : (mode==="bal" ? selOutdoor : selItem);
+    const def = ITEMS.find(f=>f.id===itemId);
+    addItem(itemId, curSid(def), curCid(def), activeLevel, ghostInfo.x, ghostInfo.z, rotSel);
+  }else if(mode==="wallitem" && ghostInfo.kind==="witem"){
+    if(!ghostInfo.ok){ sfx("nope"); toast("そこにはかけられないよ"); return; }
+    const def = WALL_ITEMS.find(w=>w.id===selWallItem);
+    if(ghostInfo.target==="edge") addWallItemToEdge(selWallItem, curCid(def), activeLevel, ghostInfo.orient, ghostInfo.x, ghostInfo.z, ghostInfo.face);
+    else addWallItem(selWallItem, curCid(def), activeLevel, ghostInfo.side, ghostInfo.i);
+  }else if(mode==="slot" && ghostInfo.kind==="seghl"){
+    setSlot(activeLevel, ghostInfo.side, ghostInfo.i, selSlot);
+  }
+  clearGhost();   // バーもここで隠れる
+}
+document.getElementById("btn-confirm-ok").onclick = commitPending;
+document.getElementById("btn-confirm-no").onclick = ()=>{ clearGhost(); sfx("poof"); };
+document.getElementById("btn-confirm-rot").onclick = ()=>{
+  rotSel = (rotSel+1)%4; sfx("tick"); refreshPendingGhost();
+};
+
+/* ---------- 回転ピボット: さわった場所のモデルを中心に回す ---------- */
+function setOrbitPivotFrom(clientX, clientY){
+  setPointer(clientX, clientY);
+  raycaster.setFromCamera(pointer, camera);
+  const targets = [...floorTilesL[activeLevel].values()]
+    .concat(items.filter(i=>i.level===activeLevel).map(i=>i.group))
+    .concat(visibleWallSegs());
+  const hits = raycaster.intersectObjects(targets, true);
+  if(!hits.length) return;                       // 空をさわったら今の中心のまま
+  const p = hits[0].point;
+  const camPos = camera.position.clone();
+  camCtl.target.set(p.x, Math.max(0, Math.min(LV_H + H, p.y)), p.z);
+  // カメラ位置はそのまま、注視点だけ差し替える（視点が飛ばないよう球面座標を再計算）
+  const off = camPos.sub(camCtl.target);
+  camCtl.dist = Math.max(6.5, Math.min(36, off.length()));
+  camCtl.phi = Math.acos(Math.max(-1, Math.min(1, off.y / Math.max(0.001, off.length()))));
+  camCtl.theta = Math.atan2(off.x, off.z);
+  updateCamera();
+}
+
 /* マウス */
 canvas.addEventListener("contextmenu", e=>e.preventDefault());
 canvas.addEventListener("pointerdown", e=>{
   if(e.pointerType==="touch") return;
   if(e.button===1) e.preventDefault();          // 中ボタンのオートスクロール防止
+  if(e.button===0) setOrbitPivotFrom(e.clientX, e.clientY);  // 回転の中心＝さわった場所
   dragging=true; dragBtn=e.button; moved=false;
   lastX=downX=e.clientX; lastY=downY=e.clientY;
 });
@@ -2319,7 +2825,8 @@ canvas.addEventListener("pointermove", e=>{
     if(Math.abs(e.clientX-downX)+Math.abs(e.clientY-downY)>6) moved=true;
     if(moved){
       if(dragBtn===1){                          // 中ボタン: 画面の左右＋上下へスライド
-        panCamera(dx*0.006, dy*0.006);
+        const k = camCtl.dist * 0.0011;
+        panCamera(dx*k, dy*k);
       }else{                                    // 左/右: 回転
         camCtl.theta -= dx*0.006;
         camCtl.phi   -= dy*0.005;
@@ -2360,6 +2867,10 @@ const touches = new Map();
 canvas.addEventListener("touchstart", e=>{
   e.preventDefault();
   for(const t of e.changedTouches) touches.set(t.identifier, {x:t.clientX, y:t.clientY, sx:t.clientX, sy:t.clientY});
+  if(touches.size===1){
+    const t0 = e.changedTouches[0];
+    setOrbitPivotFrom(t0.clientX, t0.clientY);   // 回転の中心＝さわった場所
+  }
   if(touches.size===2){
     twoFinger=true;
     const [a,b]=[...touches.values()];
@@ -2376,7 +2887,7 @@ canvas.addEventListener("touchmove", e=>{
   const arr=[...touches.values()];
   if(arr.length===1 && !twoFinger){
     const a=arr[0];
-    camCtl.theta -= (a.dx||0)*0.007;
+    camCtl.theta -= (a.dx||0)*0.006;
     camCtl.phi   -= (a.dy||0)*0.005;
     updateCamera();
   }else if(arr.length===2){
@@ -2389,7 +2900,8 @@ canvas.addEventListener("touchmove", e=>{
     pinchDist=d;
     // 2本指ドラッグ＝画面の左右＋上下へスライド
     const mx=((a.dx||0)+(b.dx||0))/2, my=((a.dy||0)+(b.dy||0))/2;
-    panCamera(mx*0.008, my*0.008);
+    const kp = camCtl.dist * 0.0014;
+    panCamera(mx*kp, my*kp);
     updateCamera();
   }
 },{passive:false});
@@ -2403,8 +2915,14 @@ canvas.addEventListener("touchend", e=>{
       if(dist<10){
         setPointer(t.clientX, t.clientY);
         updateGhost();
-        doAction();
-        clearGhost();
+        if(previewModes() && ghostInfo){
+          // 仮置き: ゴーストを残して ✅/🔄/✖️ バーを表示（再タップで移動できる）
+          showConfirmBar();
+          sfx("tick");
+        }else{
+          doAction();
+          clearGhost();
+        }
       }
     }
   }
@@ -2415,13 +2933,12 @@ function cameraHomeTarget(l=activeLevel){
   return new THREE.Vector3(ROOM.w/2, lvlY(l)+1.0, ROOM.d/2);
 }
 function clampCameraTarget(){
-  // 家そのものは常に画面の主役にしたいので、平行移動は「ちょっと覗き込む」範囲に制限する。
+  // 部屋＋ベランダぜんぶを見渡せる、ゆったりした制限にする。
   const home = cameraHomeTarget(activeLevel);
-  const xzLimit = 2.30;
-  const yLimit = 2.10;
+  const xzLimit = Math.max(ROOM.w, ROOM.d) / 2 + 2.0;
   camCtl.target.x = Math.max(home.x - xzLimit, Math.min(home.x + xzLimit, camCtl.target.x));
   camCtl.target.z = Math.max(home.z - xzLimit, Math.min(home.z + xzLimit, camCtl.target.z));
-  camCtl.target.y = Math.max(home.y - yLimit, Math.min(home.y + yLimit, camCtl.target.y));
+  camCtl.target.y = Math.max(-1.2, Math.min(LV_H + H + 1.0, camCtl.target.y));
 }
 function panCamera(dx, dy){
   // 画面上の左右ドラッグはカメラから見た左右へ、上下ドラッグはワールドY方向へ。
@@ -2507,12 +3024,60 @@ function sfx(name){
 }
 
 /* ---------- リサイズ & ループ ---------- */
+/* ---------- スマホ視点補正 ---------- */
+const sheetEl = document.getElementById("sheet");
+function vpSize(){
+  // アプリ内ブラウザ(X等)では layout viewport と visual viewport がズレることがあり、
+  // innerHeight基準だと描画が縦に伸びて「マウスと表示範囲が違う」原因になる。
+  const v = window.visualViewport;
+  return v ? { w: Math.round(v.width), h: Math.round(v.height) } : { w: innerWidth, h: innerHeight };
+}
+function updateViewOffset(){
+  // カメラの注視点が「シートとトップバーを除いた可視領域の、上から38%」に来るよう
+  // 描画全体を上へスライドさせる（setViewOffsetの+yは下の領域を表示＝中身が上へ動く）。
+  const { w, h } = vpSize();
+  const sh = sheetEl ? sheetEl.offsetHeight : 0;
+  const topH = 64;
+  const visibleH = Math.max(200, h - sh - topH);
+  const desiredY = topH + visibleH * 0.38;
+  const off = Math.max(0, h / 2 - desiredY);
+  camera.setViewOffset(w, h, 0, off, w, h);
+}
+function frameRoom(){
+  // 現在の画面アスペクトと可視領域で、部屋がちょうどよく収まるズーム距離を決める。
+  const { h } = vpSize();
+  const vfov = camera.fov * Math.PI / 180;
+  const hfov = 2 * Math.atan(Math.tan(vfov / 2) * camera.aspect);
+  const span = (Math.max(ROOM.w, ROOM.d) / 2 + 2.2) * 1.12;
+  const dH = span / Math.tan(hfov / 2);
+  const sh = sheetEl ? sheetEl.offsetHeight : 0;
+  const visFrac = Math.max(0.4, (h - sh - 64) / h);
+  const dV = 8.0 / (2 * Math.tan(vfov / 2) * visFrac);
+  camCtl.dist = Math.max(8, Math.min(30, Math.max(dH, dV)));
+  camCtl.target.copy(cameraHomeTarget(activeLevel));
+  updateCamera();
+}
+if (window.ResizeObserver && sheetEl){
+  new ResizeObserver(()=>{
+    updateViewOffset();
+    if(touchPreview) showConfirmBar();   // バーの高さも追従
+  }).observe(sheetEl);
+}
+addEventListener("orientationchange", ()=>{ setTimeout(()=>{ resize(); frameRoom(); }, 250); });
+
 function resize(){
-  renderer.setSize(innerWidth, innerHeight, false);
-  camera.aspect = innerWidth/innerHeight;
+  const { w, h } = vpSize();
+  renderer.setSize(w, h, false);
+  canvas.style.width = w + "px";
+  canvas.style.height = h + "px";
+  camera.aspect = w / h;
   camera.updateProjectionMatrix();
+  updateViewOffset();
 }
 addEventListener("resize", resize);
+if (window.visualViewport){
+  visualViewport.addEventListener("resize", resize);
+}
 resize();
 
 const clock = new THREE.Clock();
@@ -2537,6 +3102,7 @@ function animate(){
   }
 
   updateWallFades(dt);
+  tickNature(clock.elapsedTime);
 
   for(const c of clouds){
     c.position.x += c.userData.speed*dt;
@@ -2565,7 +3131,8 @@ function animate(){
 /* ---------- 起動 ---------- */
 defaultRoom();
 setActiveLevel(0);
-updateCamera();
+updateViewOffset();
+frameRoom();
 animate();
 </script>
 </body>
